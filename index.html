@@ -12,7 +12,7 @@
   <link rel="icon" href="images/cover.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -29,7 +29,7 @@
     <img class="hero__image" src="images/cover.jpg" alt="Una habitación azul de noche, con un cuaderno de letras abierto en el suelo, una guitarra y lluvia en la ventana">
     <canvas class="hero__rain" aria-hidden="true"></canvas>
     <div class="hero__content">
-      <h1 class="hero__name">Nico Sterling</h1>
+      <h1 class="hero__name"><span>Nico</span> <span>Sterling</span></h1>
       <p class="hero__lede">Blue Room, su primer disco. Canciones escritas de madrugada, con una sola luz encendida.</p>
       <button class="button button--lamp" type="button" data-action="play-album">Escuchar el disco</button>
     </div>
@@ -48,16 +48,16 @@
     </section>
 
     <section class="lyrics" id="letra" aria-labelledby="song-title">
-      <div class="lyrics__head">
+      <div class="lyrics__aside">
+        <img class="lyrics__cover" src="images/cover.jpg" alt="" width="320" height="320" loading="lazy">
         <h2 class="lyrics__title" id="song-title"></h2>
         <div class="lang" role="group" aria-label="Idioma de la letra">
           <button type="button" data-lang="en">Inglés</button>
           <button type="button" data-lang="es">Español</button>
           <button type="button" data-lang="both">Las dos</button>
         </div>
+        <div class="story" id="story"></div>
       </div>
-
-      <div class="story" id="story"></div>
 
       <div class="lyrics__body" id="lyrics" data-lang="both"></div>
     </section>

@@ -80,12 +80,25 @@
       const li = e.target.closest(".track");
       if (!li) return;
       const i = Number(li.dataset.index);
-      if (i === current && audio.src) togglePlay();
-      else selectSong(i, true);
+      if (i === current && audio.src) { togglePlay(); return; }
+      selectSong(i, true);
+      // Al elegir otra canción, baja a su letra
+      $("#letra").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
     });
   }
 
   /* ---------- Letra ---------- */
+
+  // Las partes vienen en inglés, como en Suno; en la web se muestran en español
+  const PART_NAMES = {
+    "verse": "Verso", "pre-chorus": "Pre-estribillo", "chorus": "Estribillo",
+    "final chorus": "Estribillo final", "bridge": "Puente", "intro": "Intro", "outro": "Outro"
+  };
+  const partName = (name) => {
+    const m = name.toLowerCase().match(/^(.*?)(\s+\d+)?$/);
+    const base = PART_NAMES[m[1]];
+    return base ? base + (m[2] || "") : name;
+  };
 
   function renderSong(index) {
     const song = SONGS[index];
@@ -93,7 +106,7 @@
     els.story.innerHTML = song.story.map((p) => `<p>${p}</p>`).join("");
 
     els.lyrics.innerHTML = song.sections.map((sec) => {
-      const label = `<h3 class="part__name">${sec.name}</h3>`;
+      const label = `<h3 class="part__name">${partName(sec.name)}</h3>`;
       if (sec.instrumental || !sec.lines.length) {
         return `<div class="part">${label}<p class="part__note">Instrumental</p></div>`;
       }
