@@ -119,7 +119,7 @@ const SONGS = [
         L("Then you smiled and, just like that,", "Entonces sonreíste y, así sin más,"),
         L("I forgot where I was at.", "se me olvidó dónde estaba.")
       ]},
-      { name: "Chorus", lines: WHO_CHORUS() },
+      { name: "Chorus", lines: [...WHO_CHORUS(), L("Who even am I? I don't know.", "¿Quién soy yo ahora? No lo sé.")] },
       { name: "Verse 2", lines: [
         L("Watched tutorials till three a.m.,", "Viendo tutoriales hasta las tres,"),
         L("paper roses, tried again.", "rosas de papel, otro intento más."),
@@ -130,7 +130,7 @@ const SONGS = [
         L("'Cause you smiled and, just like that,", "Porque sonreíste y, así sin más,"),
         L("I forgot where I was at.", "se me olvidó dónde estaba.")
       ]},
-      { name: "Chorus", lines: WHO_CHORUS() },
+      { name: "Chorus", lines: [...WHO_CHORUS(), L("Who even am I?", "¿Quién soy yo ahora?")] },
       { name: "Bridge", lines: [
         L("My friends all laugh and call me soft,", "Mis amigos se ríen y me llaman blando,"),
         L("\"Bro, you've changed,\" yeah, quite a lot.", "\"Tío, has cambiado\", sí, y bastante."),
