@@ -1,0 +1,7 @@
+Pon aqui las canciones con estos nombres exactos:
+
+all-for-show.mp3
+who-even-am-i.mp3
+blue-room.mp3
+
+Si usas WAV, cambia la extension en js/songs.js.

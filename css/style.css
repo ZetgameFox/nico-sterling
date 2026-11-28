@@ -1,0 +1,562 @@
+/*
+  Nico Sterling, Blue Room
+  Un mundo azul monocromo con una sola luz cálida: la lámpara.
+  El color cálido se reserva para lo que "está encendido": la línea que suena,
+  el botón principal y la canción que se reproduce.
+*/
+
+:root {
+  --night: #0a1230;      /* fondo */
+  --deep: #101c48;       /* superficies */
+  --curtain: #1a3388;    /* telón y bordes */
+  --mist: #9fb1e2;       /* texto secundario */
+  --moon: #e8eeff;       /* texto principal */
+  --lamp: #f4c46a;       /* la luz encendida */
+  --lamp-glow: rgba(244, 196, 106, 0.35);
+
+  --serif: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --sans: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --gutter: clamp(1.1rem, 4vw, 2.5rem);
+  --measure: 38rem;
+  --player-h: 8.5rem;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--moon);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: calc(var(--player-h) + env(safe-area-inset-bottom));
+}
+
+img { display: block; max-width: 100%; height: auto; }
+
+button { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--lamp);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+  top: 0.5rem;
+  background: var(--lamp);
+  color: var(--night);
+  padding: 0.5rem 1rem;
+  z-index: 100;
+}
+.skip:focus { left: 0.5rem; }
+
+/* ---------- Telón ---------- */
+
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  pointer-events: none;
+}
+.curtain__half {
+  flex: 1;
+  background:
+    repeating-linear-gradient(90deg,
+      rgba(0, 0, 0, 0.28) 0 6px,
+      rgba(255, 255, 255, 0.04) 18px,
+      rgba(0, 0, 0, 0.22) 34px 40px),
+    var(--curtain);
+  transition: transform 1.6s cubic-bezier(0.7, 0, 0.2, 1) 0.35s;
+}
+.is-open .curtain__half--left { transform: translateX(-102%); }
+.is-open .curtain__half--right { transform: translateX(102%); }
+.curtain.is-gone { display: none; }
+
+/* ---------- Portada ---------- */
+
+.hero {
+  position: relative;
+  min-height: 92svh;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  isolation: isolate;
+}
+.hero__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+  z-index: -2;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* el fondo tapa del todo el título que ya viene en la portada */
+  background: linear-gradient(180deg, rgba(10, 18, 48, 0) 30%, rgba(10, 18, 48, 0.8) 62%, var(--night) 84%);
+}
+.hero__rain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+.hero__content {
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 var(--gutter) clamp(2.5rem, 8vh, 5rem);
+}
+.hero__name {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(3.4rem, 13vw, 8.5rem);
+  line-height: 0.92;
+  letter-spacing: 0.01em;
+  margin: 0 0 1rem;
+  text-shadow: 0 2px 30px rgba(10, 18, 48, 0.6);
+}
+.hero__lede {
+  max-width: 26rem;
+  color: var(--mist);
+  font-size: 1.05rem;
+  margin: 0 0 1.75rem;
+}
+
+/* ---------- Botones ---------- */
+
+.button {
+  appearance: none;
+  border: 1px solid var(--curtain);
+  background: transparent;
+  color: var(--moon);
+  padding: 0.75rem 1.35rem;
+  border-radius: 999px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.button:hover { border-color: var(--mist); }
+.button--lamp {
+  background: var(--lamp);
+  border-color: var(--lamp);
+  color: var(--night);
+  box-shadow: 0 0 28px var(--lamp-glow);
+}
+.button--lamp:hover { background: #f8d48c; border-color: #f8d48c; }
+
+/* ---------- Secciones ---------- */
+
+main > section {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: clamp(3rem, 8vw, 5.5rem) var(--gutter);
+}
+
+h2 {
+  font-family: var(--serif);
+  font-weight: 500;
+  margin: 0;
+}
+
+/* ---------- Disco ---------- */
+
+.album__head {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+.album__cover {
+  width: clamp(6rem, 22vw, 10rem);
+  border-radius: 6px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+.album__title { font-size: clamp(2.2rem, 7vw, 3.4rem); line-height: 1; }
+.album__meta { color: var(--mist); margin: 0.5rem 0 0; }
+
+.tracks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: var(--measure);
+  border-top: 1px solid rgba(159, 177, 226, 0.18);
+}
+.track {
+  border-bottom: 1px solid rgba(159, 177, 226, 0.18);
+}
+.track__button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 2rem 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 0.25rem;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.track__num {
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  color: var(--mist);
+  text-align: center;
+}
+.track__name {
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  display: block;
+}
+.track__genre { color: var(--mist); font-size: 0.85rem; }
+.track__time { color: var(--mist); font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+.track__button:hover .track__name { color: #fff; }
+
+.track.is-current .track__name { color: var(--lamp); }
+.track.is-current .track__num { color: var(--lamp); }
+
+/* Ecualizador pequeño en la canción que suena */
+.bars { display: none; gap: 2px; align-items: flex-end; height: 1rem; justify-content: center; }
+.bars i { width: 3px; background: var(--lamp); border-radius: 1px; animation: bar 0.9s ease-in-out infinite; }
+.bars i:nth-child(2) { animation-delay: -0.3s; }
+.bars i:nth-child(3) { animation-delay: -0.6s; }
+@keyframes bar { 0%, 100% { height: 30%; } 50% { height: 100%; } }
+.is-playing .track.is-current .bars { display: flex; }
+.is-playing .track.is-current .track__digit { display: none; }
+
+.track--soon {
+  padding: 1rem 0.25rem;
+  display: grid;
+  grid-template-columns: 2rem 1fr auto;
+  gap: 0.75rem;
+  color: var(--mist);
+  opacity: 0.6;
+}
+.track--soon .track__name { font-style: italic; }
+
+@media (min-width: 56rem) {
+  .album {
+    display: grid;
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+    gap: 0 4rem;
+    align-items: start;
+  }
+  .album__head { display: contents; }
+  .album__cover { grid-row: 1 / span 2; width: 100%; }
+  .album__head > div { margin-bottom: 2rem; align-self: end; }
+}
+
+/* ---------- Letra ---------- */
+
+.lyrics {
+  border-top: 1px solid rgba(159, 177, 226, 0.12);
+}
+.lyrics__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: 1.5rem;
+}
+.lyrics__title { font-size: clamp(2.4rem, 8vw, 4rem); line-height: 1; }
+
+.lang {
+  display: inline-flex;
+  border: 1px solid var(--curtain);
+  border-radius: 999px;
+  padding: 3px;
+}
+.lang button {
+  border: 0;
+  background: none;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  color: var(--mist);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.lang button[aria-pressed="true"] { background: var(--curtain); color: var(--moon); }
+
+.story {
+  max-width: var(--measure);
+  color: var(--mist);
+  font-size: 1.02rem;
+  margin-bottom: 2.25rem;
+}
+.story p { margin: 0 0 0.75rem; }
+
+.follow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--mist);
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+  cursor: pointer;
+}
+.follow input { accent-color: var(--lamp); width: 1.05rem; height: 1.05rem; }
+
+.lyrics__body { max-width: var(--measure); }
+
+.part { margin-bottom: 2.25rem; }
+.part__name {
+  font-size: 0.85rem;
+  color: var(--mist);
+  margin: 0 0 0.6rem;
+  font-weight: 500;
+}
+.part__note {
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--mist);
+  font-size: 1.3rem;
+  margin: 0;
+}
+
+.line {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 0.2rem 0;
+  margin: 0;
+  cursor: default;
+  transition: color 0.35s, text-shadow 0.35s, opacity 0.35s;
+}
+.line[data-time] { cursor: pointer; }
+.line__en {
+  display: block;
+  font-family: var(--serif);
+  font-size: clamp(1.35rem, 4.6vw, 1.7rem);
+  line-height: 1.3;
+}
+.line__es {
+  display: block;
+  font-size: 0.95rem;
+  color: var(--mist);
+  margin-top: 0.1rem;
+}
+
+.lyrics__body[data-lang="en"] .line__es { display: none; }
+.lyrics__body[data-lang="es"] .line__en { display: none; }
+.lyrics__body[data-lang="es"] .line__es {
+  font-family: var(--serif);
+  font-size: clamp(1.35rem, 4.6vw, 1.7rem);
+  line-height: 1.3;
+  color: var(--moon);
+  margin: 0;
+}
+.lyrics__body[data-lang="both"] .line { padding: 0.35rem 0; }
+
+/* Karaoke: cuando hay tiempos, lo que no suena se apaga un poco */
+.is-synced .line { opacity: 0.55; }
+.is-synced .line.is-past { opacity: 0.4; }
+.is-synced .line.is-now { opacity: 1; }
+.line.is-now .line__en,
+.lyrics__body[data-lang="es"] .line.is-now .line__es {
+  color: var(--lamp);
+  text-shadow: 0 0 22px var(--lamp-glow);
+}
+.line.is-now .line__es { color: #f1dcae; }
+
+/* ---------- Modo sincronizar ---------- */
+
+.sync {
+  border: 1px dashed var(--lamp);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  margin-bottom: 2rem;
+  max-width: var(--measure);
+}
+.sync__help { margin: 0 0 1rem; color: var(--mist); font-size: 0.95rem; }
+.sync__help b { color: var(--lamp); font-weight: 600; }
+.sync__buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.sync__status { color: var(--mist); font-size: 0.9rem; margin: 0.75rem 0 0.5rem; }
+.sync__out {
+  width: 100%;
+  background: var(--deep);
+  color: var(--moon);
+  border: 1px solid var(--curtain);
+  border-radius: 6px;
+  padding: 0.6rem;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+}
+.line.is-next { text-decoration: underline; text-decoration-color: var(--lamp); text-underline-offset: 6px; }
+
+/* ---------- Sobre Nico ---------- */
+
+.about {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+  border-top: 1px solid rgba(159, 177, 226, 0.12);
+}
+.about__photo { border-radius: 8px; width: 100%; max-width: 30rem; }
+.about__title { font-size: clamp(2.2rem, 7vw, 3.2rem); margin-bottom: 1rem; }
+.about__text { max-width: var(--measure); }
+.about__text p { margin: 0 0 1rem; color: #cdd7f6; font-size: 1.05rem; }
+.about__text p:first-child {
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  line-height: 1.35;
+  color: var(--moon);
+}
+
+@media (min-width: 48rem) {
+  .about { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 3.5rem; }
+}
+
+/* ---------- Pie ---------- */
+
+.footer {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2rem var(--gutter) 3rem;
+  color: var(--mist);
+  font-size: 0.88rem;
+  border-top: 1px solid rgba(159, 177, 226, 0.12);
+}
+.footer p { max-width: var(--measure); margin: 0; }
+
+/* ---------- Reproductor ---------- */
+
+.player {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  background: rgba(13, 22, 58, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(159, 177, 226, 0.16);
+  padding: 0.7rem var(--gutter) calc(0.7rem + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "song controls"
+    "progress progress";
+  gap: 0.45rem 1rem;
+  align-items: center;
+}
+.player__song {
+  grid-area: song;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.player__song img { width: 44px; height: 44px; border-radius: 4px; flex: none; }
+.player__text { display: flex; flex-direction: column; min-width: 0; }
+.player__title {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.player__artist { color: var(--mist); font-size: 0.82rem; }
+
+.player__controls { grid-area: controls; display: flex; align-items: center; gap: 0.35rem; }
+.icon-btn {
+  width: 2.6rem;
+  height: 2.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--moon);
+}
+.icon-btn svg { width: 1.35rem; height: 1.35rem; fill: currentColor; }
+.icon-btn:hover { background: rgba(159, 177, 226, 0.12); }
+.icon-btn--play { width: 3rem; height: 3rem; background: var(--lamp); color: var(--night); box-shadow: 0 0 22px var(--lamp-glow); }
+.icon-btn--play:hover { background: #f8d48c; }
+.icon-btn--play .i-pause { display: none; }
+.is-playing .icon-btn--play .i-play { display: none; }
+.is-playing .icon-btn--play .i-pause { display: block; }
+
+.player__progress {
+  grid-area: progress;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+.player__time { color: var(--mist); font-size: 0.78rem; font-variant-numeric: tabular-nums; min-width: 2.4rem; }
+.player__time:last-child { text-align: right; }
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 1.5rem;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--lamp) var(--fill, 0%), rgba(159, 177, 226, 0.25) var(--fill, 0%));
+}
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 4px; background: rgba(159, 177, 226, 0.25); }
+input[type="range"]::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--lamp); }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--moon);
+}
+input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--moon); }
+
+.player__error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--lamp);
+  font-size: 0.85rem;
+}
+
+@media (min-width: 52rem) {
+  :root { --player-h: 5.5rem; }
+  .player {
+    grid-template-columns: minmax(12rem, 1fr) auto minmax(14rem, 1.4fr);
+    grid-template-areas: "song controls progress";
+  }
+}
+
+/* ---------- Movimiento reducido ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .curtain { display: none; }
+  .bars i { animation: none; height: 70%; }
+  .line { transition: none; }
+}

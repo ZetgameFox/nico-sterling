@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Nico Sterling, Blue Room</title>
+  <meta name="description" content="Nico Sterling, artista virtual de funk pop y soul. Escucha Blue Room, su primer disco, con las letras en inglés y en español.">
+  <meta name="theme-color" content="#0a1230">
+  <meta property="og:title" content="Nico Sterling, Blue Room">
+  <meta property="og:description" content="Escucha el primer disco de Nico Sterling con las letras en inglés y en español.">
+  <meta property="og:image" content="images/cover.jpg">
+  <link rel="icon" href="images/cover.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Telón que se abre al entrar -->
+  <div class="curtain" aria-hidden="true">
+    <div class="curtain__half curtain__half--left"></div>
+    <div class="curtain__half curtain__half--right"></div>
+  </div>
+
+  <a class="skip" href="#disco">Saltar al disco</a>
+
+  <header class="hero">
+    <img class="hero__image" src="images/cover.jpg" alt="Una habitación azul de noche, con un cuaderno de letras abierto en el suelo, una guitarra y lluvia en la ventana">
+    <canvas class="hero__rain" aria-hidden="true"></canvas>
+    <div class="hero__content">
+      <h1 class="hero__name">Nico Sterling</h1>
+      <p class="hero__lede">Blue Room, su primer disco. Canciones escritas de madrugada, con una sola luz encendida.</p>
+      <button class="button button--lamp" type="button" data-action="play-album">Escuchar el disco</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="album" id="disco" aria-labelledby="album-title">
+      <div class="album__head">
+        <img class="album__cover" src="images/cover.jpg" alt="" width="160" height="160">
+        <div>
+          <h2 class="album__title" id="album-title">Blue Room</h2>
+          <p class="album__meta" id="album-meta"></p>
+        </div>
+      </div>
+      <ol class="tracks" id="tracks"></ol>
+    </section>
+
+    <section class="lyrics" id="letra" aria-labelledby="song-title">
+      <div class="lyrics__head">
+        <h2 class="lyrics__title" id="song-title"></h2>
+        <div class="lang" role="group" aria-label="Idioma de la letra">
+          <button type="button" data-lang="en">Inglés</button>
+          <button type="button" data-lang="es">Español</button>
+          <button type="button" data-lang="both">Las dos</button>
+        </div>
+      </div>
+
+      <div class="story" id="story"></div>
+
+      <label class="follow" id="follow-wrap" hidden>
+        <input type="checkbox" id="follow" checked>
+        Seguir la letra mientras suena
+      </label>
+
+      <div class="sync" id="sync" hidden>
+        <p class="sync__help">Modo sincronizar. Elige la canción en el disco, dale al play y pulsa <b>Marcar</b> (o la barra espaciadora) justo cuando empiece cada línea. Las líneas se marcan en orden; la siguiente está subrayada.</p>
+        <div class="sync__buttons">
+          <button class="button button--lamp" type="button" id="sync-mark">Marcar</button>
+          <button class="button" type="button" id="sync-undo">Deshacer</button>
+          <button class="button" type="button" id="sync-restart">Empezar de cero</button>
+          <button class="button" type="button" id="sync-copy">Copiar tiempos</button>
+        </div>
+        <p class="sync__status" id="sync-status" role="status"></p>
+        <textarea class="sync__out" id="sync-out" rows="4" readonly aria-label="Tiempos para pegar en songs.js"></textarea>
+      </div>
+
+      <div class="lyrics__body" id="lyrics" data-lang="both"></div>
+    </section>
+
+    <section class="about" id="nico" aria-labelledby="about-title">
+      <img class="about__photo" src="images/nico.jpg" alt="Nico Sterling cantando con los ojos cerrados frente a un micrófono antiguo, entre telones azules" width="600" height="600" loading="lazy">
+      <div class="about__text">
+        <h2 class="about__title" id="about-title">Sobre Nico</h2>
+        <div id="bio"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Nico Sterling es un artista virtual. Letras, concepto e imagen de <span id="handle"></span>; la voz y la música están creadas con IA en Suno.</p>
+  </footer>
+
+  <!-- Reproductor fijo -->
+  <div class="player" id="player" role="region" aria-label="Reproductor">
+    <button class="player__song" type="button" id="player-song" aria-label="Ver la letra de la canción que suena">
+      <img src="images/cover.jpg" alt="" width="44" height="44">
+      <span class="player__text">
+        <span class="player__title" id="player-title">Blue Room</span>
+        <span class="player__artist">Nico Sterling</span>
+      </span>
+    </button>
+    <div class="player__controls">
+      <button type="button" class="icon-btn" id="prev" aria-label="Canción anterior">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>
+      </button>
+      <button type="button" class="icon-btn icon-btn--play" id="play" aria-label="Reproducir">
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+      </button>
+      <button type="button" class="icon-btn" id="next" aria-label="Canción siguiente">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
+      </button>
+    </div>
+    <div class="player__progress">
+      <span class="player__time" id="time-now">0:00</span>
+      <input type="range" id="seek" min="0" max="100" value="0" step="0.1" aria-label="Posición de la canción">
+      <span class="player__time" id="time-total">0:00</span>
+    </div>
+    <p class="player__error" id="player-error" role="alert" hidden></p>
+  </div>
+
+  <audio id="audio" preload="none"></audio>
+
+  <script src="js/songs.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
