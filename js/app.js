@@ -3,7 +3,6 @@
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const syncMode = new URLSearchParams(location.search).has("sincronizar");
 
   const store = {
     get(key, fallback) {
@@ -22,8 +21,6 @@
     songTitle: $("#song-title"),
     story: $("#story"),
     lyrics: $("#lyrics"),
-    followWrap: $("#follow-wrap"),
-    follow: $("#follow"),
     playerTitle: $("#player-title"),
     play: $("#play"),
     seek: $("#seek"),
@@ -32,12 +29,8 @@
     error: $("#player-error")
   };
 
-  let current = 0;          // canción seleccionada / sonando
-  let lineEls = [];         // líneas de la letra en pantalla, en orden
-  let times = [];           // segundo de inicio de cada línea (o null)
-  let nowIndex = -1;        // línea que suena
-  let userScrolledAt = 0;   // para no pelear con el scroll de la persona
-  let lyricsVisible = false;
+  let current = 0;   // canción seleccionada / sonando
+  let seeking = false;
 
   /* ---------- Utilidades ---------- */
 
@@ -50,13 +43,6 @@
   const toSeconds = (mmss) => {
     const [m, s] = String(mmss).split(":").map(Number);
     return (m || 0) * 60 + (s || 0);
-  };
-  const flatLines = (song) => song.sections.flatMap((sec) => sec.lines);
-
-  const timingsFor = (song) => {
-    const fromFile = (typeof TIMINGS !== "undefined" && TIMINGS[song.id]) || [];
-    if (fromFile.length) return fromFile;
-    return store.get(`nico-timings-${song.id}`, []);
   };
 
   /* ---------- Contenido fijo ---------- */
@@ -106,72 +92,17 @@
     els.songTitle.textContent = song.title;
     els.story.innerHTML = song.story.map((p) => `<p>${p}</p>`).join("");
 
-    const t = timingsFor(song);
-    const flat = flatLines(song);
-    times = flat.map((line, i) => (t[i] ?? line.t ?? null));
-    const hasTimes = !syncMode && times.some((x) => x !== null);
-
-    els.lyrics.classList.toggle("is-synced", hasTimes);
-    els.followWrap.hidden = !hasTimes;
-
-    let n = 0;
-    const html = song.sections.map((sec) => {
+    els.lyrics.innerHTML = song.sections.map((sec) => {
       const label = `<h3 class="part__name">${sec.name}</h3>`;
       if (sec.instrumental || !sec.lines.length) {
         return `<div class="part">${label}<p class="part__note">Instrumental</p></div>`;
       }
-      const lines = sec.lines.map((line) => {
-        const i = n++;
-        const timed = hasTimes && times[i] !== null;
-        const tag = timed ? "button" : "p";
-        const attrs = timed ? ` type="button" data-time="${times[i]}" aria-label="Ir a: ${line.en.replace(/"/g, "&quot;")}"` : "";
-        return `<${tag} class="line" data-i="${i}"${attrs}><span class="line__en" lang="en">${line.en}</span><span class="line__es">${line.es}</span></${tag}>`;
-      }).join("");
+      const lines = sec.lines.map((line) =>
+        `<p class="line"><span class="line__en" lang="en">${line.en}</span><span class="line__es">${line.es}</span></p>`
+      ).join("");
       return `<div class="part">${label}${lines}</div>`;
     }).join("");
-
-    els.lyrics.innerHTML = html;
-    lineEls = [...els.lyrics.querySelectorAll(".line")];
-    nowIndex = -1;
-
-    if (syncMode) sync.load(song);
   }
-
-  els.lyrics.addEventListener("click", (e) => {
-    const line = e.target.closest(".line[data-time]");
-    if (!line) return;
-    audio.currentTime = Number(line.dataset.time);
-    if (audio.paused) play();
-  });
-
-  function highlight(time) {
-    if (syncMode || !els.lyrics.classList.contains("is-synced")) return;
-    let idx = -1;
-    for (let i = 0; i < times.length; i++) {
-      if (times[i] !== null && times[i] <= time + 0.15) idx = i;
-    }
-    if (idx === nowIndex) return;
-    nowIndex = idx;
-    lineEls.forEach((el, i) => {
-      el.classList.toggle("is-now", i === idx);
-      el.classList.toggle("is-past", i < idx);
-    });
-    const el = lineEls[idx];
-    const userBusy = Date.now() - userScrolledAt < 3500;
-    if (el && els.follow.checked && lyricsVisible && !userBusy) {
-      el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
-    }
-  }
-
-  ["wheel", "touchmove", "keydown"].forEach((ev) =>
-    window.addEventListener(ev, (e) => {
-      if (ev === "keydown" && !["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(e.key)) return;
-      userScrolledAt = Date.now();
-    }, { passive: true })
-  );
-
-  new IntersectionObserver(([entry]) => { lyricsVisible = entry.isIntersecting; }, { threshold: 0.15 })
-    .observe($("#letra"));
 
   /* ---------- Idioma ---------- */
 
@@ -192,6 +123,9 @@
     audio.src = song.audio;
     els.playerTitle.textContent = song.title;
     els.timeTotal.textContent = song.duration;
+    els.seek.value = 0;
+    els.seek.style.setProperty("--fill", "0%");
+    els.timeNow.textContent = "0:00";
     document.querySelectorAll(".track").forEach((li) =>
       li.classList.toggle("is-current", Number(li.dataset.index) === current));
     renderSong(current);
@@ -224,6 +158,7 @@
   audio.addEventListener("play", () => {
     document.body.classList.add("is-playing");
     els.play.setAttribute("aria-label", "Pausar");
+    store.set("nico-last-song", current);
   });
   audio.addEventListener("pause", () => {
     document.body.classList.remove("is-playing");
@@ -236,10 +171,8 @@
     if (!seeking) els.seek.value = pct;
     els.seek.style.setProperty("--fill", `${pct}%`);
     els.timeNow.textContent = fmt(audio.currentTime);
-    highlight(audio.currentTime);
   });
   audio.addEventListener("ended", () => {
-    if (syncMode) return;
     if (current < SONGS.length - 1) next(true);
   });
   audio.addEventListener("error", () => {
@@ -249,7 +182,6 @@
     document.body.classList.remove("is-playing");
   });
 
-  let seeking = false;
   els.seek.addEventListener("input", () => {
     seeking = true;
     const d = audio.duration;
@@ -258,13 +190,13 @@
   });
   els.seek.addEventListener("change", () => { seeking = false; });
 
+  // Barra espaciadora: play / pausa (salvo si estás escribiendo o sobre un botón)
   document.addEventListener("keydown", (e) => {
     if (e.code !== "Space") return;
     const tag = (e.target.tagName || "").toLowerCase();
     if (["input", "textarea", "button", "select"].includes(tag)) return;
     e.preventDefault();
-    if (syncMode) sync.mark();
-    else togglePlay();
+    togglePlay();
   });
 
   function updateMediaSession() {
@@ -286,68 +218,13 @@
     try { ms.setActionHandler("seekto", (d) => { audio.currentTime = d.seekTime; }); } catch { /* no compatible */ }
   }
 
-  /* ---------- Modo sincronizar (?sincronizar) ---------- */
-
-  const sync = {
-    marks: [],
-    song: null,
-    load(song) {
-      this.song = song;
-      this.marks = store.get(`nico-timings-${song.id}`, []).slice();
-      this.paint();
-    },
-    save() { store.set(`nico-timings-${this.song.id}`, this.marks); },
-    mark() {
-      if (this.marks.length >= lineEls.length) return;
-      // Si está en pausa, la primera pulsación solo arranca la canción
-      if (audio.paused) { play(); return; }
-      this.marks.push(Math.round(audio.currentTime * 100) / 100);
-      this.save();
-      this.paint();
-    },
-    undo() { this.marks.pop(); this.save(); this.paint(); },
-    restart() {
-      this.marks = [];
-      this.save();
-      audio.currentTime = 0;
-      this.paint();
-    },
-    output() { return `"${this.song.id}": [${this.marks.join(", ")}],`; },
-    paint() {
-      const n = this.marks.length;
-      lineEls.forEach((el, i) => {
-        el.classList.toggle("is-past", i < n);
-        el.classList.toggle("is-next", i === n);
-      });
-      const nextEl = lineEls[n];
-      if (nextEl) nextEl.scrollIntoView({ behavior: "smooth", block: "center" });
-      $("#sync-status").textContent = n >= lineEls.length
-        ? `Listo: ${n} líneas marcadas. Copia los tiempos y pégalos en js/songs.js, dentro de TIMINGS.`
-        : `Línea ${n + 1} de ${lineEls.length}.`;
-      $("#sync-out").value = this.output();
-    }
-  };
-
-  if (syncMode) {
-    $("#sync").hidden = false;
-    $("#sync-mark").addEventListener("click", () => sync.mark());
-    $("#sync-undo").addEventListener("click", () => sync.undo());
-    $("#sync-restart").addEventListener("click", () => sync.restart());
-    $("#sync-copy").addEventListener("click", async () => {
-      const out = $("#sync-out");
-      out.select();
-      try { await navigator.clipboard.writeText(out.value); $("#sync-status").textContent = "Copiado. Pégalo en js/songs.js, dentro de TIMINGS."; }
-      catch { document.execCommand("copy"); }
-    });
-  }
-
   /* ---------- Telón ---------- */
 
   function openCurtain() {
     const curtain = $(".curtain");
-    if (!curtain || reduceMotion) { curtain && curtain.classList.add("is-gone"); return; }
+    if (!curtain) return;
     // Solo se abre la primera vez de cada visita, no en cada recarga
-    if (sessionSeen()) { curtain.classList.add("is-gone"); return; }
+    if (reduceMotion || sessionSeen()) { curtain.classList.add("is-gone"); return; }
     requestAnimationFrame(() => curtain.classList.add("is-open"));
     curtain.lastElementChild.addEventListener("transitionend", () => curtain.classList.add("is-gone"), { once: true });
     setTimeout(() => curtain.classList.add("is-gone"), 3000);
@@ -368,14 +245,6 @@
     const ctx = canvas.getContext("2d");
     let w, h, drops = [], running = true, frame;
 
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = canvas.clientWidth; h = canvas.clientHeight;
-      canvas.width = w * dpr; canvas.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.round(w * h / 9000);
-      drops = Array.from({ length: count }, () => newDrop(true));
-    };
     const newDrop = (anywhere) => ({
       x: Math.random() * w,
       y: anywhere ? Math.random() * h : -20,
@@ -383,6 +252,13 @@
       speed: 4 + Math.random() * 5,
       alpha: 0.06 + Math.random() * 0.16
     });
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = canvas.clientWidth; h = canvas.clientHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drops = Array.from({ length: Math.round(w * h / 9000) }, () => newDrop(true));
+    };
     const draw = () => {
       ctx.clearRect(0, 0, w, h);
       ctx.lineWidth = 1;
@@ -414,7 +290,6 @@
   renderTracks();
   setLang(store.get("nico-lang", "both"));
   selectSong(Math.min(store.get("nico-last-song", 2), SONGS.length - 1), false);
-  audio.addEventListener("play", () => store.set("nico-last-song", current));
   openCurtain();
   rain();
 })();

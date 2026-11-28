@@ -2,10 +2,6 @@
   Datos del artista, el disco y las canciones.
 
   Para cambiar una letra, edita aquí las líneas: "en" es el inglés y "es" la traducción.
-  "t" es el segundo en el que empieza cada línea (para el karaoke).
-  Mientras valga null, la letra se muestra normal, sin iluminar.
-  Para rellenar los tiempos sin hacerlo a mano, abre la web con ?sincronizar al final
-  de la dirección (lo explica el README).
 
   Audio: pon los archivos en la carpeta audio/ con estos nombres.
   Funciona igual con .mp3 que con .wav: solo cambia la extensión en "audio".
@@ -29,7 +25,7 @@ const ALBUM = {
 };
 
 /* Atajo para escribir líneas: L("inglés", "español") */
-const L = (en, es, t = null) => ({ en, es, t });
+const L = (en, es) => ({ en, es });
 
 /* Estribillos que se repiten (se copian en cada sitio donde suenan) */
 const AFS_CHORUS = () => [
@@ -206,14 +202,3 @@ const SONGS = [
   }
 ];
 
-/*
-  Tiempos del karaoke: el segundo en que empieza cada línea, en orden,
-  de la primera línea de la canción a la última.
-  Se rellenan solos con el modo sincronizar (?sincronizar): copia lo que te da
-  y pégalo aquí, sustituyendo la lista de esa canción.
-*/
-const TIMINGS = {
-  "all-for-show": [],
-  "who-even-am-i": [],
-  "blue-room": [21.11, 25.12, 28.7, 32.68, 39.82, 43.27, 47.16, 51.14, 55.43, 62.5, 70.09, 77.55, 85.1, 95.41, 99.06, 102.67, 105.47, 111.44, 117.94, 120.7, 124.56, 132.25, 135.94, 143.4, 149.27, 156.37, 163.97, 171.57, 183.15, 189.72],
-};

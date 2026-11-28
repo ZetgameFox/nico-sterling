@@ -1,8 +1,8 @@
 /*
   Nico Sterling, Blue Room
   Un mundo azul monocromo con una sola luz cálida: la lámpara.
-  El color cálido se reserva para lo que "está encendido": la línea que suena,
-  el botón principal y la canción que se reproduce.
+  El color cálido se reserva para lo que "está encendido": el botón principal
+  y la canción que se reproduce.
 */
 
 :root {
@@ -302,17 +302,6 @@ h2 {
 }
 .story p { margin: 0 0 0.75rem; }
 
-.follow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--mist);
-  font-size: 0.9rem;
-  margin-bottom: 1.5rem;
-  cursor: pointer;
-}
-.follow input { accent-color: var(--lamp); width: 1.05rem; height: 1.05rem; }
-
 .lyrics__body { max-width: var(--measure); }
 
 .part { margin-bottom: 2.25rem; }
@@ -338,10 +327,7 @@ h2 {
   border: 0;
   padding: 0.2rem 0;
   margin: 0;
-  cursor: default;
-  transition: color 0.35s, text-shadow 0.35s, opacity 0.35s;
 }
-.line[data-time] { cursor: pointer; }
 .line__en {
   display: block;
   font-family: var(--serif);
@@ -365,42 +351,6 @@ h2 {
   margin: 0;
 }
 .lyrics__body[data-lang="both"] .line { padding: 0.35rem 0; }
-
-/* Karaoke: cuando hay tiempos, lo que no suena se apaga un poco */
-.is-synced .line { opacity: 0.55; }
-.is-synced .line.is-past { opacity: 0.4; }
-.is-synced .line.is-now { opacity: 1; }
-.line.is-now .line__en,
-.lyrics__body[data-lang="es"] .line.is-now .line__es {
-  color: var(--lamp);
-  text-shadow: 0 0 22px var(--lamp-glow);
-}
-.line.is-now .line__es { color: #f1dcae; }
-
-/* ---------- Modo sincronizar ---------- */
-
-.sync {
-  border: 1px dashed var(--lamp);
-  border-radius: 10px;
-  padding: 1rem 1.1rem;
-  margin-bottom: 2rem;
-  max-width: var(--measure);
-}
-.sync__help { margin: 0 0 1rem; color: var(--mist); font-size: 0.95rem; }
-.sync__help b { color: var(--lamp); font-weight: 600; }
-.sync__buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.sync__status { color: var(--mist); font-size: 0.9rem; margin: 0.75rem 0 0.5rem; }
-.sync__out {
-  width: 100%;
-  background: var(--deep);
-  color: var(--moon);
-  border: 1px solid var(--curtain);
-  border-radius: 6px;
-  padding: 0.6rem;
-  font-family: ui-monospace, Menlo, Consolas, monospace;
-  font-size: 0.8rem;
-}
-.line.is-next { text-decoration: underline; text-decoration-color: var(--lamp); text-underline-offset: 6px; }
 
 /* ---------- Sobre Nico ---------- */
 
@@ -558,5 +508,4 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border: 0; bo
   html { scroll-behavior: auto; }
   .curtain { display: none; }
   .bars i { animation: none; height: 70%; }
-  .line { transition: none; }
 }
